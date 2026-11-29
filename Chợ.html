@@ -351,6 +351,15 @@ Tổng: <b id="cartTotal">0</b> đ
 <input id="shopZalo" class="input" placeholder="📳Zalo📳">
 <input id="shopAvatar" class="input" placeholder="🎭Link avatar🎭">
 <input id="shopYoutube" class="input" placeholder="🖥Link Youtube🖥">
+    <input id="shopLat" class="input"
+type="number" step="any" placeholder="Latitude">
+
+<input id="shopLng" class="input"
+type="number" step="any" placeholder="Longitude">
+    
+    
+    
+    
 <input id="shopPassword" class="input" type="password" placeholder="🔒Password shop">
     <input
     id="newShopPassword"
@@ -411,40 +420,44 @@ Tổng: <b id="cartTotal">0</b> đ
 function getCurrentShopLocation(){
 
     if(!navigator.geolocation){
-        alert("Thiết bị không hỗ trợ GPS")
-        return
+        alert("Thiết bị không hỗ trợ GPS");
+        return;
     }
 
     navigator.geolocation.getCurrentPosition(pos=>{
 
-        shopLat.value = pos.coords.latitude
-        shopLng.value = pos.coords.longitude
+        shopLat.value = pos.coords.latitude;
+        shopLng.value = pos.coords.longitude;
+
+        selectedLatLng = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+        };
 
     },()=>{
-        alert("Không lấy được GPS")
-    })
+        alert("Không lấy được GPS");
+    });
 }
 
 
 function showShopCoordinate(){
 
-    let lat = parseFloat(shopLat.value)
-    let lng = parseFloat(shopLng.value)
+    let lat = parseFloat(shopLat.value);
+    let lng = parseFloat(shopLng.value);
 
-    if(!Number.isFinite(lat) ||
-       !Number.isFinite(lng) ||
-       lat < -90 || lat > 90 ||
-       lng < -180 || lng > 180){
-
-        alert("Tọa độ không hợp lệ")
-        return
+    if(
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        lat < -90 || lat > 90 ||
+        lng < -180 || lng > 180
+    ){
+        alert("Tọa độ không hợp lệ");
+        return;
     }
 
-    selectedLatLng = {lat,lng}
+    selectedLatLng = {lat, lng};
 
-    map.setView([lat,lng],18)
-
-    closeForm()
+    map.setView([lat, lng], 18);
 }
 
 
@@ -649,8 +662,12 @@ function saveShop(){
 
 
 
-let lat = parseFloat(shopLat.value)
-let lng = parseFloat(shopLng.value)
+
+
+
+
+let lat = parseFloat(shopLat.value);
+let lng = parseFloat(shopLng.value);
 
 if(
     !Number.isFinite(lat) ||
@@ -658,11 +675,15 @@ if(
     lat < -90 || lat > 90 ||
     lng < -180 || lng > 180
 ){
-    alert("Vui lòng nhập tọa độ hợp lệ!")
-    return
+    alert("Vui lòng nhập tọa độ hợp lệ!");
+    return;
 }
 
-selectedLatLng = {lat,lng}
+selectedLatLng = {lat, lng};
+
+
+
+
 
 
 
@@ -1220,23 +1241,37 @@ socket.on("shop_deleted",(id)=>{
 
 function goToCoordinate(){
 
-    let lat = parseFloat(document.getElementById("latInput").value)
-    let lng = parseFloat(document.getElementById("lngInput").value)
+    let lat = parseFloat(
+        document.getElementById("latInput").value
+    );
 
-    if(isNaN(lat) || isNaN(lng)){
-        alert("Tọa độ không hợp lệ")
-        return
+    let lng = parseFloat(
+        document.getElementById("lngInput").value
+    );
+
+    if(
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        lat < -90 || lat > 90 ||
+        lng < -180 || lng > 180
+    ){
+        alert("Tọa độ không hợp lệ");
+        return;
     }
 
-    selectedLatLng = {
-        lat: lat,
-        lng: lng
-    }
+    selectedLatLng = {lat, lng};
 
-    map.setView([lat,lng],18)
+    map.setView([lat, lng], 18);
 
-    openForm()   
+    // Đưa tọa độ vào form shop
+    shopLat.value = lat;
+    shopLng.value = lng;
+
+    openForm();
 }
+
+
+
 </script>
 
 </body>
