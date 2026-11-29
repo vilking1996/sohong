@@ -407,6 +407,54 @@ Tổng: <b id="cartTotal">0</b> đ
 <script>
 
 
+
+function getCurrentShopLocation(){
+
+    if(!navigator.geolocation){
+        alert("Thiết bị không hỗ trợ GPS")
+        return
+    }
+
+    navigator.geolocation.getCurrentPosition(pos=>{
+
+        shopLat.value = pos.coords.latitude
+        shopLng.value = pos.coords.longitude
+
+    },()=>{
+        alert("Không lấy được GPS")
+    })
+}
+
+
+function showShopCoordinate(){
+
+    let lat = parseFloat(shopLat.value)
+    let lng = parseFloat(shopLng.value)
+
+    if(!Number.isFinite(lat) ||
+       !Number.isFinite(lng) ||
+       lat < -90 || lat > 90 ||
+       lng < -180 || lng > 180){
+
+        alert("Tọa độ không hợp lệ")
+        return
+    }
+
+    selectedLatLng = {lat,lng}
+
+    map.setView([lat,lng],18)
+
+    closeForm()
+}
+
+
+
+
+
+
+
+
+
 let ownerId = localStorage.getItem("ownerId")
 
 if(!ownerId){
@@ -599,10 +647,25 @@ document.getElementById("products").appendChild(box)
 /* SAVE SHOP */
 function saveShop(){
 
-if(!selectedLatLng){
-alert("Chọn vị trí trước!")
-return
+
+
+let lat = parseFloat(shopLat.value)
+let lng = parseFloat(shopLng.value)
+
+if(
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
+    lat < -90 || lat > 90 ||
+    lng < -180 || lng > 180
+){
+    alert("Vui lòng nhập tọa độ hợp lệ!")
+    return
 }
+
+selectedLatLng = {lat,lng}
+
+
+
 
 if(!editMode && myShopId){
 alert("Bạn đã có shop rồi!")
@@ -717,7 +780,13 @@ function editShop(id){
 
 editMode = true
 myShopId = id
-selectedLatLng = {lat:shop.lat, lng:shop.lng}
+selectedLatLng = {
+    lat: shop.lat,
+    lng: shop.lng
+}
+
+shopLat.value = shop.lat
+shopLng.value = shop.lng
 
 shopName.value = shop.name
 shopPassword.value = ""
