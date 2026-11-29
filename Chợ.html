@@ -352,6 +352,22 @@ Tổng: <b id="cartTotal">0</b> đ
 <input id="shopAvatar" class="input" placeholder="🎭Link avatar🎭">
 <input id="shopYoutube" class="input" placeholder="🖥Link Youtube🖥">
 <input id="shopPassword" class="input" type="password" placeholder="🔒Password shop">
+    <input
+    id="newShopPassword"
+    class="input"
+    type="password"
+    placeholder="🔐 Nhập mật khẩu mới (để trống nếu không đổi)"
+>
+
+<input
+    id="confirmShopPassword"
+    class="input"
+    type="password"
+    placeholder="🔐 Xác nhận mật khẩu mới"
+>
+    
+    
+    
 <select id="shopIcon" class="input">
 <option value="restaurant">🍜 Nhà hàng</option>
 <option value="coffee">☕ Cafe</option>
@@ -602,6 +618,31 @@ const id = editMode
 
 const now = Date.now()
 const oldShop = loadedShopsData[id]
+let newPassword = newShopPassword.value.trim()
+let confirmPassword = confirmShopPassword.value.trim()
+
+let finalPassword = editMode
+    ? oldShop.password
+    : shopPassword.value
+
+if(newPassword){
+
+    if(newPassword.length < 6){
+        alert("Mật khẩu mới phải có ít nhất 6 ký tự!")
+        return
+    }
+
+    if(newPassword !== confirmPassword){
+        alert("Mật khẩu xác nhận không khớp!")
+        return
+    }
+
+    finalPassword = newPassword
+}
+
+
+
+
 
 const shop={
 id:id,
@@ -679,6 +720,12 @@ myShopId = id
 selectedLatLng = {lat:shop.lat, lng:shop.lng}
 
 shopName.value = shop.name
+shopPassword.value = ""
+newShopPassword.value = ""
+confirmShopPassword.value = ""
+
+
+
 shopPhone.value = shop.phone
 shopZalo.value = shop.zalo
 shopAvatar.value = shop.avatar
