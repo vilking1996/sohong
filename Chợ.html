@@ -414,7 +414,7 @@ type="number" step="any" placeholder="Longitude">
 <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
 
 <script>
-
+let currentShopPassword = "";
 
 
 function getCurrentShopLocation(){
@@ -726,6 +726,10 @@ function saveShop(){
     const shop = {
         id: id,
         owner: ownerId,
+        
+        currentPassword: editMode ? currentShopPassword : "",
+        
+        
 
         createdAt: oldShop?.createdAt || now,
         lastModifiedAt: now,
@@ -783,11 +787,17 @@ function editShop(id){
     if(!password) return
 
     const shop = loadedShopsData[id]
-
+    
+    
+    
+    
+    
     if(shop.password !== password){
-        alert("Sai mật khẩu!")
-        return
-    }
+    alert("Sai mật khẩu!")
+    return
+}
+
+currentShopPassword = password;
 
 
 
