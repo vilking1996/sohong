@@ -765,7 +765,7 @@ newPassword: editMode
         youtube: shopYoutube.value,
 
         icon: shopIcon.value,
-        password: finalPassword,
+        
         online: shopStatus.checked,
 
         lat: lat,
@@ -1202,8 +1202,21 @@ html += `
 
 
 if (shopMarkers[shop.id]) {
-    map.removeLayer(shopMarkers[shop.id]);
+    const oldMarker = shopMarkers[shop.id];
+
+    map.removeLayer(oldMarker);
+
+    markers = markers.filter(m => m !== oldMarker);
+
+    delete shopMarkers[shop.id];
 }
+
+
+
+
+
+
+
 
 let marker = L.marker(
     [shop.lat, shop.lng],
@@ -1230,39 +1243,9 @@ markers.push(marker);
 
 
 
-markers.forEach(m=>map.removeLayer(m))
-markers=[]
-loadedShops={}
-loadedShopsData={}
-
-data.forEach(shop=>{
-renderShop(shop)
-loadedShops[shop.id]=true
-loadedShopsData[shop.id]=shop
-})
-})
 
 
-socket.on("shop_created",(shop)=>{
 
-    
-    if(loadedShopsData[shop.id]){
-        markers = markers.filter(m=>{
-            const latlng = m.getLatLng()
-            const old = loadedShopsData[shop.id]
-
-            if(latlng.lat === old.lat && latlng.lng === old.lng){
-                map.removeLayer(m)
-                return false
-            }
-            return true
-        })
-    }
-
-    renderShop(shop)
-
-    loadedShopsData[shop.id] = shop
-})
 
 
 
@@ -1310,6 +1293,13 @@ document.getElementById("cartPanel").classList.toggle("open")
 
 
 
+
+
+
+
+
+
+
 socket.on("init_shops", data => {
 
     Object.values(shopMarkers).forEach(marker => {
@@ -1330,15 +1320,16 @@ socket.on("shop_created", shop => {
 
 socket.on("shop_deleted", id => {
 
-    if (shopMarkers[id]) {
-        map.removeLayer(shopMarkers[id]);
+    const marker = shopMarkers[id];
+
+    if (marker) {
+        map.removeLayer(marker);
+        markers = markers.filter(m => m !== marker);
         delete shopMarkers[id];
     }
 
     delete loadedShops[id];
     delete loadedShopsData[id];
-
-    markers = markers.filter(m => m !== shopMarkers[id]);
 });
 
 
@@ -1346,14 +1337,15 @@ socket.on("shop_deleted", id => {
 
 
 
-    markers.forEach(m=>{
-        if(loadedShopsData[id] &&
-        m.getLatLng().lat === loadedShopsData[id].lat){
-            map.removeLayer(m)
-        }
-    })
 
-    delete loadedShopsData[id]
+
+
+
+
+    
+    
+    
+    
 })
 
 
