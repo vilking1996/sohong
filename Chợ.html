@@ -630,10 +630,25 @@ if(navigator.geolocation){
 
 
 
+
+
+
 map.on("click",e=>{
-selectedLatLng=e.latlng
-openForm()
-})
+
+    selectedLatLng = e.latlng;
+
+    shopLat.value = e.latlng.lat;
+    shopLng.value = e.latlng.lng;
+
+    openForm();
+
+});
+
+
+
+
+
+
 
 function openForm(){
 document.getElementById("shopForm").style.display="block"
@@ -763,12 +778,15 @@ function saveShop(){
 
     });
 
-    // Chưa tự nhận là lưu thành công.
-    socket.emit("create_shop", shop);
+
+
+
+
 
     selectedLatLng = {lat, lng};
 
-    alert("Đã gửi yêu cầu cập nhật lên server. Cần server xác nhận lưu thành công.");
+// Server dùng chung create_shop cho cả tạo mới và cập nhật
+socket.emit("create_shop", shop);
 
 }
 
@@ -1211,6 +1229,41 @@ socket.on("shop_created",(shop)=>{
 
 
 socket.on("connect",()=>console.log("Socket connected"))
+
+/* NHẬN KẾT QUẢ LƯU SHOP */
+
+socket.on("shop_save_result", (result)=>{
+
+    if(result.ok){
+
+        alert("✅ " + result.message);
+
+        myShopId = result.shopId;
+
+        localStorage.setItem("myShopId", result.shopId);
+
+        // Cập nhật mật khẩu hiện tại sau khi đổi mật khẩu
+        if(newShopPassword.value.trim()){
+            currentShopPassword = newShopPassword.value.trim();
+        }
+
+        editMode = false;
+
+        newShopPassword.value = "";
+        confirmShopPassword.value = "";
+
+        closeForm();
+
+    }else{
+
+        alert("❌ " + result.message);
+
+    }
+
+});
+
+
+
 
 
 document.getElementById("cartIcon").onclick=function(){
