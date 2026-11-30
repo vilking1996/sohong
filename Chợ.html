@@ -511,7 +511,6 @@ let selectedLatLng=null
 let markers=[]
 let loadedShops={}
 let loadedShopsData={}
-let shopMarkers = {};
 
 let userLocation=null
 let userMarker=null
@@ -765,7 +764,7 @@ newPassword: editMode
         youtube: shopYoutube.value,
 
         icon: shopIcon.value,
-        
+        password: finalPassword,
         online: shopStatus.checked,
 
         lat: lat,
@@ -807,100 +806,84 @@ socket.emit("create_shop", shop);
 
 
 
+function editShop(id){
 
-function editShop(id) {
+    const password = prompt("Nhập mật khẩu để sửa:")
 
-    const password = prompt("Nhập mật khẩu để sửa:");
+    if(!password) return
 
-    if (!password) return;
-
-    socket.emit("verify_shop_edit", {
-        shopId: id,
-        ownerId: ownerId,
-        password: password
-    });
+    const shop = loadedShopsData[id]
+    
+    
+    
+    
+    
+    if(shop.password !== password){
+    alert("Sai mật khẩu!")
+    return
 }
 
-socket.on("shop_edit_verified", result => {
-
-    if (!result.ok) {
-        alert(result.message);
-        return;
-    }
-
-    const shop = result.shop;
-
-    currentShopPassword = result.currentPassword;
-
-    editMode = true;
-    myShopId = shop.id;
-
-    selectedLatLng = {
-        lat: shop.lat,
-        lng: shop.lng
-    };
-
-    shopLat.value = shop.lat;
-    shopLng.value = shop.lng;
-
-    shopName.value = shop.name || "";
-    shopPhone.value = shop.phone || "";
-    shopZalo.value = shop.zalo || "";
-    shopAvatar.value = shop.avatar || "";
-    shopYoutube.value = shop.youtube || "";
-
-    shopIcon.value = shop.icon || "restaurant";
-    shopStatus.checked = shop.online;
-
-    shopPassword.value = "";
-    newShopPassword.value = "";
-    confirmShopPassword.value = "";
-
-    document.getElementById("products").innerHTML = "";
-
-    (shop.products || []).forEach(p => addProduct(p));
-
-    openForm();
-});
+currentShopPassword = password;
 
 
 
+editMode = true
+myShopId = id
+selectedLatLng = {
+    lat: shop.lat,
+    lng: shop.lng
+}
+
+shopLat.value = shop.lat
+shopLng.value = shop.lng
+
+shopName.value = shop.name
+shopPassword.value = ""
+newShopPassword.value = ""
+confirmShopPassword.value = ""
 
 
 
+shopPhone.value = shop.phone
+shopZalo.value = shop.zalo
+shopAvatar.value = shop.avatar
+shopYoutube.value = shop.youtube
+shopIcon.value = shop.icon || "restaurant"
+shopStatus.checked = shop.online
+
+document.getElementById("products").innerHTML=""
+shop.products.forEach(p=>addProduct(p))
+
+openForm()
+}
 
 
 
 
     
-function deleteShop(id) {
-    const password = prompt("Nhập mật khẩu shop:");
+function deleteShop(id){
 
-    if (!password) return;
+    const password = prompt("Nhập mật khẩu shop:")
+
+    if(!password) return
 
     socket.emit("delete_shop", {
         shopId: id,
-        ownerId: ownerId,
         password: password
-    });
+    })
+
+
+    localStorage.removeItem("myShopId")
+    myShopId = null
 }
 
-socket.on("shop_delete_result", result => {
-    alert(result.message);
 
-    if (!result.ok) return;
-
-    if (result.shopId === myShopId) {
-        localStorage.removeItem("myShopId");
-        myShopId = null;
-    }
-
-    editMode = false;
-});
-
-
-
-
+socket.on("disconnect",()=>{
+if(myShopId){
+socket.emit("shop_offline", myShopId)
+}
+console.log("Socket disconnected")
+})
 
 
 
@@ -1190,7 +1173,7 @@ html += `</div>`
 
 
 
-if(isMine){
+if(true){ 
 html += `
 <hr>
 <button class="fairy-btn" onclick="editShop('${shop.id}')">Sửa</button>
@@ -1201,36 +1184,10 @@ html += `
 
 
 
-if (shopMarkers[shop.id]) {
-    const oldMarker = shopMarkers[shop.id];
+let marker=L.marker([shop.lat,shop.lng],{icon})
+.addTo(map).bindPopup(html,{maxWidth:350})
 
-    map.removeLayer(oldMarker);
-
-    markers = markers.filter(m => m !== oldMarker);
-
-    delete shopMarkers[shop.id];
-}
-
-
-
-
-
-
-
-
-let marker = L.marker(
-    [shop.lat, shop.lng],
-    { icon }
-).addTo(map).bindPopup(html, {
-    maxWidth: 350
-});
-
-shopMarkers[shop.id] = marker;
-loadedShopsData[shop.id] = shop;
-loadedShops[shop.id] = true;
-markers.push(marker);
-
-
+markers.push(marker)
 }
 
 
@@ -1242,10 +1199,40 @@ markers.push(marker);
 /* SOCKET */
 
 
+socket.on("init_shops",(data)=>{
+markers.forEach(m=>map.removeLayer(m))
+markers=[]
+loadedShops={}
+loadedShopsData={}
+
+data.forEach(shop=>{
+renderShop(shop)
+loadedShops[shop.id]=true
+loadedShopsData[shop.id]=shop
+})
+})
 
 
+socket.on("shop_created",(shop)=>{
 
+    
+    if(loadedShopsData[shop.id]){
+        markers = markers.filter(m=>{
+            const latlng = m.getLatLng()
+            const old = loadedShopsData[shop.id]
 
+            if(latlng.lat === old.lat && latlng.lng === old.lng){
+                map.removeLayer(m)
+                return false
+            }
+            return true
+        })
+    }
+
+    renderShop(shop)
+
+    loadedShopsData[shop.id] = shop
+})
 
 
 
@@ -1293,59 +1280,15 @@ document.getElementById("cartPanel").classList.toggle("open")
 
 
 
+socket.on("shop_deleted",(id)=>{
+    markers.forEach(m=>{
+        if(loadedShopsData[id] &&
+        m.getLatLng().lat === loadedShopsData[id].lat){
+            map.removeLayer(m)
+        }
+    })
 
-
-
-
-
-
-
-socket.on("init_shops", data => {
-
-    Object.values(shopMarkers).forEach(marker => {
-        map.removeLayer(marker);
-    });
-
-    shopMarkers = {};
-    markers = [];
-    loadedShops = {};
-    loadedShopsData = {};
-
-    data.forEach(shop => renderShop(shop));
-});
-
-socket.on("shop_created", shop => {
-    renderShop(shop);
-});
-
-socket.on("shop_deleted", id => {
-
-    const marker = shopMarkers[id];
-
-    if (marker) {
-        map.removeLayer(marker);
-        markers = markers.filter(m => m !== marker);
-        delete shopMarkers[id];
-    }
-
-    delete loadedShops[id];
-    delete loadedShopsData[id];
-});
-
-
-
-
-
-
-
-
-
-
-
-    
-    
-    
-    
+    delete loadedShopsData[id]
 })
 
 
@@ -1396,21 +1339,4 @@ function goToCoordinate(){
 
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
