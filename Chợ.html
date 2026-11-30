@@ -743,6 +743,14 @@ function saveShop(){
         owner: ownerId,
         
         currentPassword: editMode ? currentShopPassword : "",
+
+// Mật khẩu tạo shop mới
+password: editMode ? "" : finalPassword,
+
+// Chỉ gửi mật khẩu mới khi đang sửa shop
+newPassword: editMode
+    ? newShopPassword.value.trim()
+    : "",
         
         
 
