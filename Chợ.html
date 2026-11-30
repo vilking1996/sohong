@@ -657,125 +657,117 @@ box.innerHTML=`
 document.getElementById("products").appendChild(box)
 }
 
-/* SAVE SHOP */
+
+
+
+
+
+
 function saveShop(){
 
+    let lat = parseFloat(shopLat.value);
+    let lng = parseFloat(shopLng.value);
 
-
-
-
-
-
-let lat = parseFloat(shopLat.value);
-let lng = parseFloat(shopLng.value);
-
-if(
-    !Number.isFinite(lat) ||
-    !Number.isFinite(lng) ||
-    lat < -90 || lat > 90 ||
-    lng < -180 || lng > 180
-){
-    alert("Vui lòng nhập tọa độ hợp lệ!");
-    return;
-}
-
-selectedLatLng = {lat, lng};
-
-
-
-
-
-
-
-
-if(!editMode && myShopId){
-alert("Bạn đã có shop rồi!")
-return
-}
-
-const id = editMode
-? myShopId
-: Date.now().toString(36)+Math.random().toString(36).slice(2)
-
-
-
-
-const now = Date.now()
-const oldShop = loadedShopsData[id]
-let newPassword = newShopPassword.value.trim()
-let confirmPassword = confirmShopPassword.value.trim()
-
-let finalPassword = editMode
-    ? oldShop.password
-    : shopPassword.value
-
-if(newPassword){
-
-    if(newPassword.length < 6){
-        alert("Mật khẩu mới phải có ít nhất 6 ký tự!")
-        return
+    if(
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        lat < -90 || lat > 90 ||
+        lng < -180 || lng > 180
+    ){
+        alert("Vui lòng nhập tọa độ hợp lệ!");
+        return;
     }
 
-    if(newPassword !== confirmPassword){
-        alert("Mật khẩu xác nhận không khớp!")
-        return
+    if(!editMode && myShopId){
+        alert("Bạn đã có shop rồi!");
+        return;
     }
 
-    finalPassword = newPassword
+    const id = editMode
+        ? myShopId
+        : Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+    const oldShop = loadedShopsData[id];
+
+    if(editMode && !oldShop){
+        alert("Không tìm thấy dữ liệu shop cũ!");
+        return;
+    }
+
+    let finalPassword = editMode
+        ? oldShop.password
+        : shopPassword.value.trim();
+
+    let newPassword = newShopPassword.value.trim();
+    let confirmPassword = confirmShopPassword.value.trim();
+
+    if(!editMode && finalPassword.length < 6){
+        alert("Mật khẩu phải có ít nhất 6 ký tự!");
+        return;
+    }
+
+    if(newPassword){
+
+        if(newPassword.length < 6){
+            alert("Mật khẩu mới phải có ít nhất 6 ký tự!");
+            return;
+        }
+
+        if(newPassword !== confirmPassword){
+            alert("Mật khẩu xác nhận không khớp!");
+            return;
+        }
+
+        finalPassword = newPassword;
+    }
+
+    const now = Date.now();
+
+    const shop = {
+        id: id,
+        owner: ownerId,
+
+        createdAt: oldShop?.createdAt || now,
+        lastModifiedAt: now,
+
+        name: shopName.value,
+        phone: shopPhone.value,
+        zalo: shopZalo.value,
+        avatar: shopAvatar.value,
+        youtube: shopYoutube.value,
+
+        icon: shopIcon.value,
+        password: finalPassword,
+        online: shopStatus.checked,
+
+        lat: lat,
+        lng: lng,
+
+        products: []
+    };
+
+    document.querySelectorAll(".productBox").forEach(box=>{
+
+        shop.products.push({
+            name: box.querySelector(".name").value,
+            price: parseInt(box.querySelector(".price").value || 0),
+            images: box.querySelector(".img").value
+                .split(",")
+                .map(i=>i.trim())
+                .filter(i=>i)
+        });
+
+    });
+
+    // Chưa tự nhận là lưu thành công.
+    socket.emit("create_shop", shop);
+
+    selectedLatLng = {lat, lng};
+
+    alert("Đã gửi yêu cầu cập nhật lên server. Cần server xác nhận lưu thành công.");
+
 }
 
-
-
-
-
-const shop={
-id:id,
-owner: ownerId,
-
-createdAt: oldShop?.createdAt || now,
-lastModifiedAt: now,
-
-name:shopName.value,
-phone:shopPhone.value,
-zalo:shopZalo.value,
-avatar:shopAvatar.value,
-youtube:shopYoutube.value,
-icon: shopIcon.value,
-password: finalPassword,
-online:shopStatus.checked,
-lat:selectedLatLng.lat,
-lng:selectedLatLng.lng,
-products:[]
-}
-
-
-
-
-
-
-
-
-document.querySelectorAll(".productBox").forEach(box=>{
-shop.products.push({
-name:box.querySelector(".name").value,
-price:parseInt(box.querySelector(".price").value||0),
-images:box.querySelector(".img").value
-.split(",")
-.map(i=>i.trim())
-.filter(i=>i)
-})
-})
-
-console.log("Đang gửi shop lên server:", shop)
-socket.emit("create_shop", shop)
-
-
-localStorage.setItem("myShopId", id)
-myShopId = id
-editMode = false
-
-closeForm()
-}
 
 
 
