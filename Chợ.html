@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
@@ -16,9 +16,8 @@ html,body{margin:0;height:100%;font-family:sans-serif}
 .shopForm{
 position:fixed;top:50%;left:50%;
 transform:translate(-50%,-50%);
-background: rgba(255, 255, 255, 0.75);
-backdrop-filter: blur(12px);
--webkit-backdrop-filter: blur(12px);
+background:transparent;padding:20px;
+border-radius:16px;
 box-shadow:0 20px 40px rgba(0,0,0,.2);
 width:95%;max-width:420px;
 z-index:9999;display:none;
@@ -351,32 +350,7 @@ Tổng: <b id="cartTotal">0</b> đ
 <input id="shopZalo" class="input" placeholder="📳Zalo📳">
 <input id="shopAvatar" class="input" placeholder="🎭Link avatar🎭">
 <input id="shopYoutube" class="input" placeholder="🖥Link Youtube🖥">
-    <input id="shopLat" class="input"
-type="number" step="any" placeholder="Latitude">
-
-<input id="shopLng" class="input"
-type="number" step="any" placeholder="Longitude">
-    
-    
-    
-    
 <input id="shopPassword" class="input" type="password" placeholder="🔒Password shop">
-    <input
-    id="newShopPassword"
-    class="input"
-    type="password"
-    placeholder="🔐 Nhập mật khẩu mới (để trống nếu không đổi)"
->
-
-<input
-    id="confirmShopPassword"
-    class="input"
-    type="password"
-    placeholder="🔐 Xác nhận mật khẩu mới"
->
-    
-    
-    
 <select id="shopIcon" class="input">
 <option value="restaurant">🍜 Nhà hàng</option>
 <option value="coffee">☕ Cafe</option>
@@ -414,58 +388,6 @@ type="number" step="any" placeholder="Longitude">
 <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
 
 <script>
-let currentShopPassword = "";
-
-
-function getCurrentShopLocation(){
-
-    if(!navigator.geolocation){
-        alert("Thiết bị không hỗ trợ GPS");
-        return;
-    }
-
-    navigator.geolocation.getCurrentPosition(pos=>{
-
-        shopLat.value = pos.coords.latitude;
-        shopLng.value = pos.coords.longitude;
-
-        selectedLatLng = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude
-        };
-
-    },()=>{
-        alert("Không lấy được GPS");
-    });
-}
-
-
-function showShopCoordinate(){
-
-    let lat = parseFloat(shopLat.value);
-    let lng = parseFloat(shopLng.value);
-
-    if(
-        !Number.isFinite(lat) ||
-        !Number.isFinite(lng) ||
-        lat < -90 || lat > 90 ||
-        lng < -180 || lng > 180
-    ){
-        alert("Tọa độ không hợp lệ");
-        return;
-    }
-
-    selectedLatLng = {lat, lng};
-
-    map.setView([lat, lng], 18);
-}
-
-
-
-
-
-
-
 
 
 let ownerId = localStorage.getItem("ownerId")
@@ -630,25 +552,10 @@ if(navigator.geolocation){
 
 
 
-
-
-
 map.on("click",e=>{
-
-    selectedLatLng = e.latlng;
-
-    shopLat.value = e.latlng.lat;
-    shopLng.value = e.latlng.lng;
-
-    openForm();
-
-});
-
-
-
-
-
-
+selectedLatLng=e.latlng
+openForm()
+})
 
 function openForm(){
 document.getElementById("shopForm").style.display="block"
@@ -672,132 +579,60 @@ box.innerHTML=`
 document.getElementById("products").appendChild(box)
 }
 
-
-
-
-
-
-
+/* SAVE SHOP */
 function saveShop(){
 
-    let lat = parseFloat(shopLat.value);
-    let lng = parseFloat(shopLng.value);
-
-    if(
-        !Number.isFinite(lat) ||
-        !Number.isFinite(lng) ||
-        lat < -90 || lat > 90 ||
-        lng < -180 || lng > 180
-    ){
-        alert("Vui lòng nhập tọa độ hợp lệ!");
-        return;
-    }
-
-    if(!editMode && myShopId){
-        alert("Bạn đã có shop rồi!");
-        return;
-    }
-
-    const id = editMode
-        ? myShopId
-        : Date.now().toString(36) + Math.random().toString(36).slice(2);
-
-    const oldShop = loadedShopsData[id];
-
-    if(editMode && !oldShop){
-        alert("Không tìm thấy dữ liệu shop cũ!");
-        return;
-    }
-
-    let finalPassword = editMode
-        ? oldShop.password
-        : shopPassword.value.trim();
-
-    let newPassword = newShopPassword.value.trim();
-    let confirmPassword = confirmShopPassword.value.trim();
-
-    if(!editMode && finalPassword.length < 6){
-        alert("Mật khẩu phải có ít nhất 6 ký tự!");
-        return;
-    }
-
-    if(newPassword){
-
-        if(newPassword.length < 6){
-            alert("Mật khẩu mới phải có ít nhất 6 ký tự!");
-            return;
-        }
-
-        if(newPassword !== confirmPassword){
-            alert("Mật khẩu xác nhận không khớp!");
-            return;
-        }
-
-        finalPassword = newPassword;
-    }
-
-    const now = Date.now();
-
-    const shop = {
-        id: id,
-        owner: ownerId,
-        
-        currentPassword: editMode ? currentShopPassword : "",
-
-// Mật khẩu tạo shop mới
-password: editMode ? "" : finalPassword,
-
-// Chỉ gửi mật khẩu mới khi đang sửa shop
-newPassword: editMode
-    ? newShopPassword.value.trim()
-    : "",
-        
-        
-
-        createdAt: oldShop?.createdAt || now,
-        lastModifiedAt: now,
-
-        name: shopName.value,
-        phone: shopPhone.value,
-        zalo: shopZalo.value,
-        avatar: shopAvatar.value,
-        youtube: shopYoutube.value,
-
-        icon: shopIcon.value,
-        password: finalPassword,
-        online: shopStatus.checked,
-
-        lat: lat,
-        lng: lng,
-
-        products: []
-    };
-
-    document.querySelectorAll(".productBox").forEach(box=>{
-
-        shop.products.push({
-            name: box.querySelector(".name").value,
-            price: parseInt(box.querySelector(".price").value || 0),
-            images: box.querySelector(".img").value
-                .split(",")
-                .map(i=>i.trim())
-                .filter(i=>i)
-        });
-
-    });
-
-
-
-
-
-
-    selectedLatLng = {lat, lng};
-
-// Server dùng chung create_shop cho cả tạo mới và cập nhật
-socket.emit("create_shop", shop);
-
+if(!selectedLatLng){
+alert("Chọn vị trí trước!")
+return
 }
 
+if(!editMode && myShopId){
+alert("Bạn đã có shop rồi!")
+return
+}
+
+const id = editMode
+? myShopId
+: Date.now().toString(36)+Math.random().toString(36).slice(2)
+
+const shop={
+id:id,
+owner: ownerId,
+name:shopName.value,
+phone:shopPhone.value,
+zalo:shopZalo.value,
+avatar:shopAvatar.value,
+youtube:shopYoutube.value,
+icon: shopIcon.value,
+password: shopPassword.value,
+online:shopStatus.checked,
+lat:selectedLatLng.lat,
+lng:selectedLatLng.lng,
+products:[]
+}
+
+document.querySelectorAll(".productBox").forEach(box=>{
+shop.products.push({
+name:box.querySelector(".name").value,
+price:parseInt(box.querySelector(".price").value||0),
+images:box.querySelector(".img").value
+.split(",")
+.map(i=>i.trim())
+.filter(i=>i)
+})
+})
+
+console.log("Đang gửi shop lên server:", shop)
+socket.emit("create_shop", shop)
+
+
+localStorage.setItem("myShopId", id)
+myShopId = id
+editMode = false
+
+closeForm()
+}
 
 
 
@@ -813,37 +648,19 @@ function editShop(id){
     if(!password) return
 
     const shop = loadedShopsData[id]
-    
-    
-    
-    
-    
-    if(shop.password !== password){
-    alert("Sai mật khẩu!")
-    return
-}
 
-currentShopPassword = password;
+    if(shop.password !== password){
+        alert("Sai mật khẩu!")
+        return
+    }
 
 
 
 editMode = true
 myShopId = id
-selectedLatLng = {
-    lat: shop.lat,
-    lng: shop.lng
-}
-
-shopLat.value = shop.lat
-shopLng.value = shop.lng
+selectedLatLng = {lat:shop.lat, lng:shop.lng}
 
 shopName.value = shop.name
-shopPassword.value = ""
-newShopPassword.value = ""
-confirmShopPassword.value = ""
-
-
-
 shopPhone.value = shop.phone
 shopZalo.value = shop.zalo
 shopAvatar.value = shop.avatar
@@ -1238,41 +1055,6 @@ socket.on("shop_created",(shop)=>{
 
 socket.on("connect",()=>console.log("Socket connected"))
 
-/* NHẬN KẾT QUẢ LƯU SHOP */
-
-socket.on("shop_save_result", (result)=>{
-
-    if(result.ok){
-
-        alert("✅ " + result.message);
-
-        myShopId = result.shopId;
-
-        localStorage.setItem("myShopId", result.shopId);
-
-        // Cập nhật mật khẩu hiện tại sau khi đổi mật khẩu
-        if(newShopPassword.value.trim()){
-            currentShopPassword = newShopPassword.value.trim();
-        }
-
-        editMode = false;
-
-        newShopPassword.value = "";
-        confirmShopPassword.value = "";
-
-        closeForm();
-
-    }else{
-
-        alert("❌ " + result.message);
-
-    }
-
-});
-
-
-
-
 
 document.getElementById("cartIcon").onclick=function(){
 document.getElementById("cartPanel").classList.toggle("open")
@@ -1304,39 +1086,41 @@ socket.on("shop_deleted",(id)=>{
 
 function goToCoordinate(){
 
-    let lat = parseFloat(
-        document.getElementById("latInput").value
-    );
+    let lat = parseFloat(document.getElementById("latInput").value)
+    let lng = parseFloat(document.getElementById("lngInput").value)
 
-    let lng = parseFloat(
-        document.getElementById("lngInput").value
-    );
-
-    if(
-        !Number.isFinite(lat) ||
-        !Number.isFinite(lng) ||
-        lat < -90 || lat > 90 ||
-        lng < -180 || lng > 180
-    ){
-        alert("Tọa độ không hợp lệ");
-        return;
+    if(isNaN(lat) || isNaN(lng)){
+        alert("Tọa độ không hợp lệ")
+        return
     }
 
-    selectedLatLng = {lat, lng};
+    selectedLatLng = {
+        lat: lat,
+        lng: lng
+    }
 
-    map.setView([lat, lng], 18);
+    map.setView([lat,lng],18)
 
-    // Đưa tọa độ vào form shop
-    shopLat.value = lat;
-    shopLng.value = lng;
-
-    openForm();
+    openForm()   
 }
-
-
-
 </script>
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
