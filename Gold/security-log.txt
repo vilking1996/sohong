@@ -5458,3 +5458,16 @@ Region: SG
 City: Ho Chi Minh City
 Location: null
 ==============================
+
+==============================
+Time: 23:42:28 10/12/2026
+User: ab09ff5e458cd9ae4
+Type: script_injected
+Detail: "\n// ==== BẢO VỆ HTML: Chỉ kích hoạt khi người dùng"
+UA: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36
+IP: 173.252.87.45
+Country: US
+Region: TX
+City: Fort Worth
+Location: null
+==============================
